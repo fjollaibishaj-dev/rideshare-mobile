@@ -1,3 +1,4 @@
+
 "use server";
 
 import { profiliIm } from "./lejet";
@@ -22,14 +23,9 @@ export async function lexoPreferimet(): Promise<string[]> {
 export async function ruajPreferimin(udhetimiId: string) {
   try {
     const profili = await profiliIm();
-    console.log("A u gjet profili:", Boolean(profili));
 
-    if (!profili) {
-      return { sukses: false, mesazhi: "Duhet të kyçesh me GitHub." };
-    }
-
-    if (!udhetimiId) {
-      return { sukses: false, mesazhi: "Udhëtimi nuk është valid." };
+    if (!profili || !udhetimiId) {
+      return { sukses: false };
     }
 
     const sql = getSql();
@@ -40,13 +36,32 @@ export async function ruajPreferimin(udhetimiId: string) {
       ON CONFLICT (github_id, udhetimi_id) DO NOTHING
     `;
 
-        return { sukses: true };
+    return { sukses: true };
   } catch (error) {
-    console.error("Gabim gjatë ruajtjes së preferimit:", error);
+    console.error("Gabim gjatë ruajtjes:", error);
+    return { sukses: false };
+  }
+}
 
-    return {
-      sukses: false,
-      mesazhi: "Preferimi nuk u ruajt. Provo përsëri.",
-    };
+export async function hiqPreferimin(udhetimiId: string) {
+  try {
+    const profili = await profiliIm();
+
+    if (!profili || !udhetimiId) {
+      return { sukses: false };
+    }
+
+    const sql = getSql();
+
+    await sql`
+      DELETE FROM preferimet
+      WHERE github_id = ${profili.id}
+      AND udhetimi_id = ${udhetimiId}
+    `;
+
+    return { sukses: true };
+  } catch (error) {
+    console.error("Gabim gjatë heqjes:", error);
+    return { sukses: false };
   }
 }

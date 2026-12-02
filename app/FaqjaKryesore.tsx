@@ -23,12 +23,36 @@ export default function FaqjaKryesore({
 }) {
   const [kerko, setKerko] = useState("");
 
-  const udhetimetEFiltuara = udhetimet.filter((udhetimi) => {
-    const qyteti = normalizoTekstin(udhetimi.nisja);
-    const kerkimi = normalizoTekstin(kerko);
+  const renditjaQyteteve = [
+    "prishtine",
+    "fushe kosove",
+    "lipjan",
+  ];
 
-    return qyteti.includes(kerkimi);
-  });
+  const udhetimetEFiltuara = udhetimet
+    .filter((udhetimi) => {
+      const qyteti = normalizoTekstin(udhetimi.nisja);
+      const kerkimi = normalizoTekstin(kerko);
+
+      return qyteti.includes(kerkimi);
+    })
+    .sort((a, b) => {
+      const qytetiA = normalizoTekstin(a.nisja);
+      const qytetiB = normalizoTekstin(b.nisja);
+
+      const pozitaA = renditjaQyteteve.findIndex((qyteti) =>
+        qytetiA.includes(qyteti)
+      );
+
+      const pozitaB = renditjaQyteteve.findIndex((qyteti) =>
+        qytetiB.includes(qyteti)
+      );
+
+      return (
+        (pozitaA === -1 ? 999 : pozitaA) -
+        (pozitaB === -1 ? 999 : pozitaB)
+      );
+    });
 
   return (
     <main className="min-h-screen bg-slate-100 px-4 py-8 text-slate-900">

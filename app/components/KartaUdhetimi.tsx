@@ -3,7 +3,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ruajPreferimin } from "../../lib/preferimet";
+import {
+  ruajPreferimin,
+  hiqPreferimin,
+} from "../../lib/preferimet";
 
 type Props = {
   id: string;
@@ -28,26 +31,31 @@ export default function KartaUdhetimi({
   const [nePritje, setNePritje] = useState(false);
   const [mesazhi, setMesazhi] = useState("");
 
-  async function ruaj() {
-    if (eshtePreferuar || nePritje) return;
+  async function ndryshoPreferimin() {
+    if (nePritje) return;
 
-    setEshtePreferuar(true);
+    const gjendjaVjeter = eshtePreferuar;
     setNePritje(true);
-    setMesazhi("Po ruhet…");
+    setMesazhi("Duke përditësuar...");
 
     try {
-      const rezultati = await ruajPreferimin(id);
+      const rezultati = gjendjaVjeter
+        ? await hiqPreferimin(id)
+        : await ruajPreferimin(id);
 
       if (!rezultati.sukses) {
-        setEshtePreferuar(false);
-        setMesazhi("Provo përsëri");
+        setMesazhi("Ndodhi një gabim. Provo përsëri.");
         return;
       }
 
-      setMesazhi("I ruajtur");
+      setEshtePreferuar(!gjendjaVjeter);
+      setMesazhi(
+        gjendjaVjeter
+          ? "U hoq nga preferimet."
+          : "U ruajt te preferimet."
+      );
     } catch {
-      setEshtePreferuar(false);
-      setMesazhi("Provo përsëri");
+      setMesazhi("Ndodhi një gabim. Provo përsëri.");
     } finally {
       setNePritje(false);
     }
@@ -79,60 +87,71 @@ export default function KartaUdhetimi({
         Vende të lira: {vende}
       </p>
 
-      <button
-        type="button"
-        onClick={ruaj}
-        disabled={eshtePreferuar || nePritje}
+      <div
         style={{
-          marginTop: "14px",
-          padding: "10px 16px",
-          borderRadius: "8px",
-          border: "1px solid #ddd",
-          backgroundColor: "#ffffff",
-          color: "#222222",
-          cursor: eshtePreferuar || nePritje ? "default" : "pointer",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "flex-start",
+          gap: "12px",
+          marginTop: "16px",
         }}
       >
-        {eshtePreferuar ? "⭐ I preferuar" : "☆ Ruaj si të preferuar"}
-      </button>
+        <button
+          type="button"
+          onClick={ndryshoPreferimin}
+          disabled={nePritje}
+          style={{
+            padding: "10px 16px",
+            borderRadius: "8px",
+            border: "1px solid #ddd",
+            backgroundColor: "#ffffff",
+            color: "#222222",
+            cursor: nePritje ? "wait" : "pointer",
+          }}
+        >
+          {nePritje
+            ? "Duke përditësuar..."
+            : eshtePreferuar
+              ? "⭐ Hiq nga preferimet"
+              : "☆ Ruaj si të preferuar"}
+        </button>
+
+        {vende > 0 ? (
+          <Link
+            href={`/udhetimi/${id}`}
+            style={{
+              display: "inline-block",
+              padding: "10px 16px",
+              borderRadius: "8px",
+              backgroundColor: "#2563eb",
+              color: "#ffffff",
+              textDecoration: "none",
+            }}
+          >
+            Shiko udhëtimin
+          </Link>
+        ) : (
+          <button
+            type="button"
+            disabled
+            style={{
+              padding: "10px 16px",
+              border: "none",
+              borderRadius: "8px",
+              backgroundColor: "#aaaaaa",
+              color: "#ffffff",
+              cursor: "not-allowed",
+            }}
+          >
+            Nuk ka vende të lira
+          </button>
+        )}
+      </div>
 
       {mesazhi && (
         <p style={{ marginTop: "8px" }} role="status">
           {mesazhi}
         </p>
-      )}
-
-      {vende > 0 ? (
-        <Link
-          href={`/udhetimi/${id}`}
-          style={{
-            display: "inline-block",
-            marginTop: "14px",
-            padding: "10px 16px",
-            borderRadius: "8px",
-            backgroundColor: "#2563eb",
-            color: "#ffffff",
-            textDecoration: "none",
-          }}
-        >
-          Shiko udhëtimin
-        </Link>
-      ) : (
-        <button
-          type="button"
-          disabled
-          style={{
-            marginTop: "14px",
-            padding: "10px 16px",
-            border: "none",
-            borderRadius: "8px",
-            backgroundColor: "#aaaaaa",
-            color: "#ffffff",
-            cursor: "not-allowed",
-          }}
-        >
-          Nuk ka vende të lira
-        </button>
       )}
     </article>
   );
