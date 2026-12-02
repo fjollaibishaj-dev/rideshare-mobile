@@ -65,6 +65,7 @@ export async function lexoKerkesatEUdhetarit() {
 }
 
 // Pranimi i kërkesës nga shoferi pronar
+
 export async function pranoKerkesen(rezervimiId: number) {
   const session = await getServerSession(authOptions);
   const githubId = session?.user?.id;
@@ -85,8 +86,6 @@ export async function pranoKerkesen(rezervimiId: number) {
 
   const sql = getSql();
 
-  // Përditësimi kryhet në mënyrë atomike.
-  // Rezervimi bllokohet për të parandaluar pranimin e dyfishtë.
   const rezultat = await sql`
     WITH kerkesa AS MATERIALIZED (
       SELECT
@@ -116,7 +115,22 @@ export async function pranoKerkesen(rezervimiId: number) {
       INNER JOIN udhetimi_perditesuar up
         ON up.id = k.udhetimi_id
       WHERE r.id = k.id
-      RETURNING r.id
+      RETURNING r.id, r.github_id
+    ),
+    njoftimi_krijuar AS (
+      INSERT INTO njoftimet (
+        rezervimi_id,
+        github_id,
+        lloji
+      )
+      SELECT
+        rp.id,
+        rp.github_id,
+        'pranuar'
+      FROM rezervimi_perditesuar rp
+      WHERE rp.github_id IS NOT NULL
+      ON CONFLICT (rezervimi_id) DO NOTHING
+      RETURNING id
     )
     SELECT id
     FROM rezervimi_perditesuar
@@ -129,7 +143,6 @@ export async function pranoKerkesen(rezervimiId: number) {
     };
   }
 
-  // Kontrollojmë pse nuk u pranua kërkesa.
   const kontrolli = await sql`
     SELECT
       r.statusi,

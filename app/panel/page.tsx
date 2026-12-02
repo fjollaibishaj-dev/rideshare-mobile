@@ -5,6 +5,7 @@ import Hyrja from "@/components/Hyrja";
 import { profiliIm } from "@/lib/lejet";
 import { ruajOren } from "./actions";
 import KerkesatLive from "@/app/components/KerkesatLive";
+import NjoftimetLive from "@/app/components/NjoftimetLive";
 
 const mesazhet: Record<string, string> = {
   hyr: "Hyr në llogari para se të ndryshosh udhëtimin.",
@@ -52,6 +53,8 @@ async function PanelPermbajtja({
           </p>
         </>
       )}
+
+      {p?.roli === "udhetar" && <NjoftimetLive />}
 
       {p && <KerkesatLive roli={p.roli} />}
 

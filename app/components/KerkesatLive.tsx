@@ -151,6 +151,7 @@ export default function KerkesatLive({ roli }: Props) {
           {kerkesat.map((kerkesa) => (
             <article
               key={kerkesa.id}
+              id={`rezervimi-${kerkesa.id}`}
               className="rounded-lg border border-gray-200 p-4"
             >
               <p className="font-semibold text-gray-900">
