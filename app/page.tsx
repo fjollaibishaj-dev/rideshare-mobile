@@ -1,11 +1,14 @@
+
 import { Suspense } from "react";
 import { lexoUdhetimet } from "../lib/udhetimet";
 import { lexoPreferimet } from "../lib/preferimet";
 import FaqjaKryesore from "./FaqjaKryesore";
 
 async function ListaUdhetimeve() {
-  const udhetimet = await lexoUdhetimet();
-  const preferimet = await lexoPreferimet();
+  const [udhetimet, preferimet] = await Promise.all([
+    lexoUdhetimet(),
+    lexoPreferimet(),
+  ]);
 
   return (
     <FaqjaKryesore
